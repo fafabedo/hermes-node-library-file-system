@@ -26,20 +26,55 @@ module.exports = {
 
   /**
    * Factory function to create a FileSystem instance
-   * @param {Object} supabaseClient - Initialized Supabase client
+   * Automatically initializes with Supabase credentials from environment variables.
+   * 
+   * Environment variables required:
+   * - SUPABASE_URL: Your Supabase project URL
+   * - SUPABASE_SERVICE_ROLE_KEY: Service role API key
+   * 
+   * @param {Object} fileSystemDatabase - (Optional) Pre-configured FileSystemDatabase instance
    * @returns {FileSystem} Configured FileSystem instance
+   * @throws {Error} If required environment variables are not set (when no database provided)
+   * 
+   * @example
+   * // Simplest usage - uses .env credentials
+   * const fileSystem = require('hermes-node-library-file-system').createFileSystem();
+   * const path = await fileSystem.resolvePath('athens01://temp/video.mp4');
    */
-  createFileSystem(supabaseClient) {
-    const db = new FileSystemDatabase(supabaseClient);
-    return new FileSystem(db);
+  createFileSystem(fileSystemDatabase = null) {
+    return new FileSystem(fileSystemDatabase);
   },
 
   /**
    * Factory function to create a FileSystemDatabase instance
-   * @param {Object} supabaseClient - Initialized Supabase client
+   * Automatically initializes with Supabase credentials from environment variables.
+   * 
+   * Environment variables required:
+   * - SUPABASE_URL: Your Supabase project URL
+   * - SUPABASE_SERVICE_ROLE_KEY: Service role API key
+   * 
+   * @param {Object} supabaseClient - (Optional) Pre-configured Supabase client
    * @returns {FileSystemDatabase} Configured FileSystemDatabase instance
+   * 
+   * @example
+   * const db = require('hermes-node-library-file-system').createDatabase();
+   * const spaces = await db.getAllSpacesWithInstances();
    */
-  createDatabase(supabaseClient) {
+  createDatabase(supabaseClient = null) {
+    if (!supabaseClient) {
+      const { createClient } = require('@supabase/supabase-js');
+      const supabaseUrl = process.env.SUPABASE_URL;
+      const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+      if (!supabaseUrl || !serviceRoleKey) {
+        throw new Error(
+          'FileSystemDatabase requires environment variables: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY'
+        );
+      }
+
+      supabaseClient = createClient(supabaseUrl, serviceRoleKey);
+    }
+
     return new FileSystemDatabase(supabaseClient);
   },
 };

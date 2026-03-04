@@ -1,4 +1,6 @@
 const path = require('path');
+const { createClient } = require('@supabase/supabase-js');
+const FileSystemDatabase = require('../database/FileSystemDatabase');
 
 /**
  * FileSystem - Main class for parsing and resolving file system URIs
@@ -6,11 +8,33 @@ const path = require('path');
  * Handles parsing of storage URIs in the format:
  * <space_key>://<relative_path>
  * 
+ * Automatically connects to Supabase using service role credentials from environment.
+ * 
  * Example: athens01://temp/video.mp4
  * Resolves to: /mnt/athens-hd-02/Misc/Studios/temp/video.mp4
+ * 
+ * Environment variables required:
+ * - SUPABASE_URL: Supabase project URL
+ * - SUPABASE_SERVICE_ROLE_KEY: Service role API key
  */
 class FileSystem {
-  constructor(fileSystemDatabase) {
+  constructor(fileSystemDatabase = null) {
+    // If no database provided, create one from env credentials
+    if (!fileSystemDatabase) {
+      const supabaseUrl = process.env.SUPABASE_URL;
+      const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+      if (!supabaseUrl || !serviceRoleKey) {
+        throw new Error(
+          'FileSystem requires either a FileSystemDatabase instance or environment variables: ' +
+          'SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY'
+        );
+      }
+
+      const supabase = createClient(supabaseUrl, serviceRoleKey);
+      fileSystemDatabase = new FileSystemDatabase(supabase);
+    }
+
     this.db = fileSystemDatabase;
     this.uriPattern = /^([a-zA-Z0-9_-]+):\/\/(.*)$/;
   }

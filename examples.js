@@ -1,22 +1,19 @@
 /**
  * Example usage of the FileSystem library
+ * 
+ * The library automatically connects to Supabase using environment variables:
+ * - SUPABASE_URL
+ * - SUPABASE_SERVICE_ROLE_KEY
  */
 
 const { createFileSystem, createDatabase } = require('hermes-node-library-file-system');
-const { createClient } = require('@supabase/supabase-js');
 
 // Example 1: Basic initialization and path resolution
 async function exampleBasicUsage() {
-  // Initialize Supabase
-  const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_KEY
-  );
-
-  // Create FileSystem instance
-  const fileSystem = createFileSystem(supabase);
-
   try {
+    // Create FileSystem instance - automatically connects to Supabase from .env
+    const fileSystem = createFileSystem();
+
     // Resolve a URI to absolute path
     const absolutePath = await fileSystem.resolvePath('athens01://temp/video.mp4');
     console.log('Resolved path:', absolutePath);
@@ -32,14 +29,9 @@ async function exampleBasicUsage() {
 
 // Example 2: Convert absolute path to URI
 async function examplePathToUri() {
-  const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_KEY
-  );
-
-  const fileSystem = createFileSystem(supabase);
-
   try {
+    const fileSystem = createFileSystem();
+
     const uri = await fileSystem.pathToUri('/mnt/athens-hd-02/Misc/Studios/temp/video.mp4');
     console.log('URI:', uri);
     // Output: athens01://temp/video.mp4
@@ -50,14 +42,9 @@ async function examplePathToUri() {
 
 // Example 3: Get available spaces
 async function exampleGetSpaces() {
-  const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_KEY
-  );
-
-  const fileSystem = createFileSystem(supabase);
-
   try {
+    const fileSystem = createFileSystem();
+
     const spaces = await fileSystem.getAvailableSpaces();
     console.log('Available spaces:');
     spaces.forEach(space => {
@@ -71,14 +58,9 @@ async function exampleGetSpaces() {
 
 // Example 4: Validate URI
 async function exampleValidateUri() {
-  const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_KEY
-  );
-
-  const fileSystem = createFileSystem(supabase);
-
   try {
+    const fileSystem = createFileSystem();
+
     const isValid = await fileSystem.validateUri('athens01://temp/video.mp4');
     console.log('URI is valid:', isValid);
 
@@ -91,14 +73,10 @@ async function exampleValidateUri() {
 
 // Example 5: Database operations
 async function exampleDatabaseOperations() {
-  const supabase = createClient(
-    process.env.SUPABASE_URL,
-    process.env.SUPABASE_KEY
-  );
-
-  const db = createDatabase(supabase);
-
   try {
+    // Create database instance - automatically connects to Supabase from .env
+    const db = createDatabase();
+
     // Get all spaces grouped by instance
     const grouped = await db.getSpacesByInstanceGroup();
     console.log('Spaces grouped by instance:');
@@ -114,10 +92,37 @@ async function exampleDatabaseOperations() {
   }
 }
 
+// Example 6: Real-world usage - processing a file
+async function exampleRealWorldUsage() {
+  try {
+    const fileSystem = createFileSystem();
+
+    const videoUri = 'athens01://Studios/output/final_video.mp4';
+    
+    // Get full context with server info
+    const context = await fileSystem.resolvePathWithContext(videoUri);
+    
+    console.log('File Information:');
+    console.log(`  URI: ${context.uri}`);
+    console.log(`  Absolute Path: ${context.absolutePath}`);
+    console.log(`  Server: ${context.instanceName}`);
+    console.log(`  Server IP: ${context.privateIp}`);
+    console.log(`  Space: ${context.spaceKey}`);
+    
+    // Now you can:
+    // 1. Access the file at context.absolutePath
+    // 2. SSH to context.privateIp or context.publicIp
+    // 3. Get database info from context.space and context.instance
+  } catch (error) {
+    console.error('Error:', error.message);
+  }
+}
+
 module.exports = {
   exampleBasicUsage,
   examplePathToUri,
   exampleGetSpaces,
   exampleValidateUri,
   exampleDatabaseOperations,
+  exampleRealWorldUsage,
 };

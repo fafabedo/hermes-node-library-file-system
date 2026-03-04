@@ -17,17 +17,23 @@ npm install hermes-node-library-file-system
 
 ## Usage
 
-### Basic Setup
+### Basic Setup (Automatic Supabase Connection)
+
+The library automatically connects to Supabase using environment variables. No need to create a Supabase client manually!
+
+**Required environment variables:**
+```bash
+SUPABASE_URL=your_supabase_url
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+```
+
+Then simply:
 
 ```javascript
 const { createFileSystem } = require('hermes-node-library-file-system');
-const { createClient } = require('@supabase/supabase-js');
 
-// Initialize Supabase client
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-// Create FileSystem instance
-const fileSystem = createFileSystem(supabase);
+// Create FileSystem instance - automatically connects to Supabase from .env
+const fileSystem = createFileSystem();
 ```
 
 ### Resolving URIs to Absolute Paths
@@ -37,7 +43,7 @@ const fileSystem = createFileSystem(supabase);
 const absolutePath = await fileSystem.resolvePath('athens01://temp/video.mp4');
 // Returns: /mnt/athens-hd-02/Misc/Studios/temp/video.mp4
 
-// Get full context information
+// Get full context information (with server details)
 const context = await fileSystem.resolvePathWithContext('athens01://temp/video.mp4');
 // Returns: {
 //   uri: 'athens01://temp/video.mp4',
