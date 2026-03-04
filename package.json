@@ -1,0 +1,19 @@
+{
+  "name": "hermes-node-library-file-system",
+  "version": "1.0.0",
+  "description": "FileSystem library for managing storage instances and spaces with path resolution",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "filesystem",
+    "storage",
+    "supabase"
+  ],
+  "author": "Bedoya Tech",
+  "license": "ISC",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.0.0"
+  }
+}
